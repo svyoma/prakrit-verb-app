@@ -226,7 +226,8 @@ def generate_present_forms(verb_root, voice=ACTIVE, mood=INDICATIVE, dialect=MAH
         }
     ]
     
-    return formatted_results, detected_script
+    is_vowel_ending = working_root[-1] in 'aeiouAEIOU'
+    return formatted_results, detected_script, is_vowel_ending, working_root
 
 def generate_future_forms(verb_root, voice=ACTIVE, mood=INDICATIVE, dialect=MAHARASTRI, script='hk'):
     # If input is in Devanagari, convert to HK for processing
@@ -355,7 +356,8 @@ def generate_future_forms(verb_root, voice=ACTIVE, mood=INDICATIVE, dialect=MAHA
         }
     ]
     
-    return formatted_results, detected_script
+    is_vowel_ending = working_root[-1] in 'aeiouAEIOU'
+    return formatted_results, detected_script, is_vowel_ending, working_root
 
 def generate_past_forms(verb_root, voice=ACTIVE, mood=INDICATIVE, dialect=MAHARASTRI, script='hk'):
     # If input is in Devanagari, convert to HK for processing
@@ -428,7 +430,7 @@ def generate_past_forms(verb_root, voice=ACTIVE, mood=INDICATIVE, dialect=MAHARA
         }
     ]
     
-    return formatted_results, detected_script
+    return formatted_results, detected_script, ends_with_vowel, working_root
 
 @app.route('/', methods=['GET'])
 def index():
@@ -446,17 +448,17 @@ def generate():
     
     try:
         if tense == 'imperative':
-            forms, detected_script = generate_present_forms(verb_root, voice, IMPERATIVE, dialect)
+            forms, detected_script, is_vowel_ending, base_stem = generate_present_forms(verb_root, voice, IMPERATIVE, dialect)
         elif tense == 'present':
-            forms, detected_script = generate_present_forms(verb_root, voice, INDICATIVE, dialect)
+            forms, detected_script, is_vowel_ending, base_stem = generate_present_forms(verb_root, voice, INDICATIVE, dialect)
         elif tense == 'past':
-            forms, detected_script = generate_past_forms(verb_root, voice, INDICATIVE, dialect)
+            forms, detected_script, is_vowel_ending, base_stem = generate_past_forms(verb_root, voice, INDICATIVE, dialect)
         elif tense == 'future':
-            forms, detected_script = generate_future_forms(verb_root, voice, INDICATIVE, dialect)
+            forms, detected_script, is_vowel_ending, base_stem = generate_future_forms(verb_root, voice, INDICATIVE, dialect)
         else:
             return jsonify({"error": "This tense is not yet implemented"}), 400
-            
-        return jsonify(forms)
+
+        return jsonify({"forms": forms, "vowelEnding": is_vowel_ending, "baseStem": base_stem})
     except Exception as e:
         return jsonify({"error": str(e)}), 500
         
