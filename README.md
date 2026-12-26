@@ -67,6 +67,24 @@ To deploy manually, connect your GitHub repository to Vercel and it will deploy 
 
 5. Open [http://localhost:5000](http://localhost:5000) in your browser.
 
+## Usage
+
+The page posts to `POST /generate` with the form fields `word` (the root), `gender` (the tense: `present`, `past`, `future` or `imperative`), `voice` (`active` or `passive`) and `dialect` (`maharastri`, `shauraseni` or `magadhi`):
+
+```bash
+curl -s -d word=gam -d gender=present -d voice=active -d dialect=maharastri http://localhost:5000/generate
+```
+
+The reply has `baseStem`, `vowelEnding` and `forms`, a list of rows. Part of the first row, with the Unicode unescaped:
+
+```json
+{"case": "Third Person",
+ "hk": {"sg": ["gama_i", "gamae", "game_i"]},
+ "devanagari": {"sg": ["गमइ", "गमए", "गमेइ"]}}
+```
+
+For roots ending in i or u the final vowel is changed to e or o in most cases but, by design, not in about 1 request in 20, so results for such roots can differ between runs.
+
 ## Contributing
 
 Pull requests are welcome! Ideas for contribution:
@@ -77,4 +95,10 @@ Pull requests are welcome! Ideas for contribution:
 
 ## License
 
-This project is licensed under the [MIT License](LICENSE).
+[MIT](LICENSE). You are free to use, copy and modify this software, including commercially, provided the copyright and licence notice is kept in all copies or substantial portions.
+
+To credit it, keep the `LICENSE` file with the code and, where you describe your project, add:
+
+> Based on Prakrit Verb Conjugation by Vyom A. Shah (https://github.com/svyoma), MIT License.
+
+Transliteration is provided by [Aksharamukha](https://github.com/virtualvinodh/aksharamukha), a separate project under its own licence.
